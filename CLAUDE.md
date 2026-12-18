@@ -27,6 +27,12 @@ These rules apply to ALL sessions in this directory, including autonomous runs.
 
 ### Project overview
 This is a personal dashboard + JARVIS voice briefing system being packaged for open-source release.
+- `index.html` — the dashboard (liquid-glass UI)
+- `scripts/setup.sh` — setup wizard for new users
+- `scripts/refresh.js` — standalone Google Calendar/Gmail refresh (no Claude dependency)
+- `scripts/google-auth.js` — one-time OAuth flow
+- `daily-brief-voice.js` — JARVIS spoken briefing script
+- `daily-brief-voice.sh` — shell wrapper: ElevenLabs → afplay → iMessage
 
 ### Definition of done for the packaging build
 - [ ] `npm install` runs without errors

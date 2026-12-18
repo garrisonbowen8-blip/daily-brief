@@ -4,7 +4,7 @@ import { dispatchIntent } from "./intents";
 
 // One shared JARVIS conversation for the whole dashboard — voice and the
 // command console feed the same history, so context carries across both.
-// Uses the real agent (/api/agent, a headless claude run) when it succeeds,
+// Uses the real agent (/api/agent) when an Anthropic key is configured,
 // otherwise falls back to the canned /api/command intents.
 
 type Turn = { role: "user" | "assistant"; content: string };
@@ -47,6 +47,6 @@ export async function askJarvis(text: string): Promise<JarvisReply> {
   return {
     reply,
     engine: "fallback",
-    note: "JARVIS brain offline (claude run failed), using canned commands",
+    note: "add ANTHROPIC_API_KEY for the full JARVIS brain",
   };
 }

@@ -9,6 +9,7 @@ import BriefPanel from "@/components/BriefPanel";
 import ClockWidget from "@/components/ClockWidget";
 import PomodoroWidget from "@/components/PomodoroWidget";
 import RobinhoodTile from "@/components/RobinhoodTile";
+import AlphaDeskTile from "@/components/AlphaDeskTile";
 import WeatherDial from "@/components/WeatherDial";
 import DateDial from "@/components/DateDial";
 import HudConnectors from "@/components/HudConnectors";
@@ -45,6 +46,7 @@ const TILE_MAP: Record<string, ReactNode> = {
   gmail: <GmailTile />,
   pomodoro: <PomodoroWidget />,
   robinhood: <RobinhoodTile />,
+  alphadesk: <AlphaDeskTile />,
   brief: <BriefPanel />,
   supabase: <SupabaseTile />,
   drive: <DriveTile />,
@@ -94,7 +96,7 @@ const DEFAULT_LAYOUT: TileLayout = {
   // tightly (no empty columns or gaps between separate blocks).
   secondary: [
     "calendar", "gmail", "reminders", "console",
-    "pomodoro", "supabase", "drive", "obsidian", "porter", "usage",
+    "pomodoro", "alphadesk", "supabase", "drive", "obsidian", "porter", "usage",
     "creations", "agents", "tasks", "notifications", "ms365", "canva", "indeed",
     "karma", "pubmed", "blotato",
   ],

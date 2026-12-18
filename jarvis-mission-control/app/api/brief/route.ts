@@ -1,7 +1,7 @@
+import Anthropic from "@anthropic-ai/sdk";
 import fs from "fs";
 import { MY_DATA_PATH } from "@/lib/connectors";
-import { claudeEngine } from "@/lib/engines/claude";
-import { logRequest } from "@/lib/jarvisLog";
+import { anthropicClient, hasAnthropicAuth } from "@/lib/anthropic";
 
 // Daily Brief — composes calendar, inbox triage and the day's training block
 // into ranked priorities plus a spoken script for the voice module.
@@ -252,7 +252,7 @@ export async function GET(request: Request) {
 
   // When the brain is available, rewrite the facts as a natural, personable
   // spoken brief. Falls back to the template on any error.
-  {
+  if (hasAnthropicAuth()) {
     try {
       const facts = [
         `Time: ${now.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}. Open with "${greeting}".`,
@@ -278,15 +278,21 @@ export async function GET(request: Request) {
         .filter(Boolean)
         .join("\n");
 
-      const run = await claudeEngine.run({
-        source: "brief",
-        tools: [],
-        systemPrompt:
-          "You are JARVIS, Garrison's personal assistant: sharp, well-educated, dry wit, a touch of modern slang, never sycophantic or corny. Turn the facts into his SPOKEN brief for text-to-speech: one flowing piece of natural prose, with no markdown, no lists, no headings, no emoji, and no em dashes. Greet him exactly once (use the greeting given) and call him \"sir\" or by name once or twice. Move through the day, then the week ahead, then the month ahead, weaving the facts into a cohesive narrative; keep a class's items grouped together, and never read raw course codes, IDs, or long exact numbers. Land one light joke or aside where it fits, but stay useful and grounded: you're briefing him, not doing standup. Roughly 130-200 words. Close on the single most important thing to handle. Reply with only the spoken brief.",
-        prompt: `Today's facts:\n\n${facts}`,
+      const client = anthropicClient();
+      const msg = await client.messages.create({
+        model: "claude-opus-4-8",
+        max_tokens: 700,
+        output_config: { effort: "low" },
+        system:
+          "You are JARVIS, Garrison's personal assistant — sharp, well-educated, dry wit, a touch of modern slang, never sycophantic or corny. Turn the facts into his SPOKEN brief for text-to-speech: one flowing piece of natural prose — no markdown, no lists, no headings, no emoji. Greet him exactly once (use the greeting given) and call him \"sir\" or by name once or twice. Move through the day, then the week ahead, then the month ahead, weaving the facts into a cohesive narrative; keep a class's items grouped together, and never read raw course codes, IDs, or long exact numbers. Land one light joke or aside where it fits, but stay useful and grounded — you're briefing him, not doing standup. Roughly 130-200 words. Close on the single most important thing to handle.",
+        messages: [{ role: "user", content: `Today's facts:\n\n${facts}` }],
       });
-      logRequest({ source: "dashboard", input: "daily brief", route: "brief", result: run.ok ? "ok" : run.error ?? "failed", runId: run.runId });
-      if (run.ok && run.text) script = run.text;
+      const text = msg.content
+        .filter((b): b is Anthropic.TextBlock => b.type === "text")
+        .map((b) => b.text)
+        .join(" ")
+        .trim();
+      if (text) script = text;
     } catch {
       // keep the template script
     }

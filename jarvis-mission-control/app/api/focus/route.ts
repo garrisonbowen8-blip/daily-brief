@@ -1,8 +1,8 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "fs";
 import path from "path";
 import { getGoogleAuth } from "@/lib/connectors";
-import { claudeEngine } from "@/lib/engines/claude";
-import { logRequest } from "@/lib/jarvisLog";
+import { anthropicClient, hasAnthropicAuth } from "@/lib/anthropic";
 import { google } from "googleapis";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,9 @@ export async function GET() {
     if (events.length) calendarSummary = `Today's calendar: ${events.join(", ")}`;
   } catch { /* no calendar context */ }
 
+  if (!hasAnthropicAuth()) {
+    return Response.json({ connected: false, reason: "No Anthropic auth — set ANTHROPIC_API_KEY or run `ant auth login`" });
+  }
   if (!execContext) {
     return Response.json({
       connected: false,
@@ -42,18 +45,18 @@ export async function GET() {
 
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
-  const run = await claudeEngine.run({
-    source: "focus",
-    tools: [],
-    systemPrompt: "You generate concise, specific daily focus items for a personal AI dashboard. Return only a JSON array of objects with keys: priority (1-5), category (string like 'Academics', 'Buddy Check', 'A.T.L.A.S.', 'Ithildin', 'Health'), task (specific actionable string, max 12 words), and detail (one sentence of context, max 20 words). No markdown, no explanation, just the JSON array.",
-    prompt: `Today is ${today}. ${calendarSummary}\n\nContext:\n${execContext}\n\nGenerate 5 specific, goal-oriented focus items for today based on active projects and upcoming deadlines. Be concrete: not "work on Buddy Check" but "decide which features the Buddy Check v1 keeps". Order by urgency.`,
+  const client = anthropicClient();
+  const msg = await client.messages.create({
+    model: "claude-opus-4-8",
+    max_tokens: 600,
+    system: "You generate concise, specific daily focus items for a personal AI dashboard. Return only a JSON array of objects with keys: priority (1-5), category (string like 'McKinsey', 'Buddy Check', 'Academics', 'Trading', 'Health'), task (specific actionable string, max 12 words), and detail (one sentence of context, max 20 words). No markdown, no explanation — just the JSON array.",
+    messages: [{
+      role: "user",
+      content: `Today is ${today}. ${calendarSummary}\n\nContext:\n${execContext}\n\nGenerate 5 specific, goal-oriented focus items for today based on active projects and upcoming deadlines. Be concrete — not "work on McKinsey" but "draft McKinsey resume bullet for leadership section". Order by urgency.`,
+    }],
   });
-  logRequest({ source: "dashboard", input: "focus items", route: "focus", result: run.ok ? "ok" : run.error ?? "failed", runId: run.runId });
-  if (!run.ok) {
-    return Response.json({ connected: false, reason: `claude run failed: ${run.error}` });
-  }
 
-  const text = run.text;
+  const text = msg.content.filter(b => b.type === "text").map(b => b.text).join("").trim();
   try {
     const clean = text.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
     const items = JSON.parse(clean);

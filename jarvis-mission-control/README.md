@@ -18,25 +18,6 @@ source exists; everything else is a clearly-labeled `STUB` / `LOCKED` tile.
 | Obsidian | Reads the vault folder directly (recent notes, open tasks, canvases) | `/api/obsidian` |
 | Porter Metrics | Remote-MCP wiring; shows **not connected** until creds are set | `/api/porter` |
 
-## The brain (Claude)
-
-All model calls (voice agent, daily brief script, focus items, market brief)
-go through `lib/engines/claude.ts`, which runs your logged-in `claude` CLI
-headless. No API key needed; runs bill to your Claude subscription. Settings
-live in `config/jarvis.json` (vault path, claude binary, model per job).
-
-Every request is logged to `<vault>/system/jarvis/requests/YYYY-MM-DD.md` and
-every run gets a receipt in `<vault>/system/jarvis/runs/`. Check wiring with
-`curl localhost:3000/api/health`. Build history: `BUILD_LOG.md`.
-
-## Run, restart, stop
-
-It runs as the launchd service `com.garrison.atlas` on :3000.
-
-- Restart: `launchctl kickstart -k gui/$(id -u)/com.garrison.atlas`
-- Stop: `launchctl bootout gui/$(id -u)/com.garrison.atlas`
-- Logs: `/tmp/atlas-service.log`
-
 Stubs (status chip says so): Microsoft 365, Canva, Indeed, Credit Karma
 (sensitive — manual unlock), PubMed, Blotato (`// TODO: connect Blotato`),
 agents panel, task queue, notifications, quick actions.
