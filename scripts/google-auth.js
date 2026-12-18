@@ -44,6 +44,11 @@ async function main() {
     scope: [
       'https://www.googleapis.com/auth/calendar.readonly',
       'https://www.googleapis.com/auth/gmail.readonly',
+      // Drive panel lists recent files. It reads names and modified times only,
+      // never file contents, so metadata.readonly is the correct least-privilege
+      // scope. This was missing entirely, which is why /api/drive failed even
+      // with a healthy Google token.
+      'https://www.googleapis.com/auth/drive.metadata.readonly',
     ],
   });
 

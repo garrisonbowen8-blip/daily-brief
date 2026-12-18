@@ -1,4 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { claudeEngine } from "@/lib/engines/claude";
+import { logRequest } from "@/lib/jarvisLog";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -53,12 +54,6 @@ export async function GET(request: Request) {
     return Response.json({ script: "Portfolio is offline. Cannot generate market brief.", research: null });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return Response.json({ script: "Market brief unavailable — API key not configured.", research });
-  }
-
-  const client = new Anthropic();
-
   // Agent 2: synthesize into spoken paragraph
   const systemPrompt = [
     "You are the market intelligence layer of JARVIS, an AI briefing system for Garrison Bowen.",
@@ -71,7 +66,8 @@ export async function GET(request: Request) {
     "- Name 2 to 3 specific holdings and what is driving their movement",
     "- Weave in one relevant headline that matters for the positions held",
     "- Close with one sharp forward-looking observation",
-    "- Dry, precise tone — intelligence briefing, not financial TV energy",
+    "- Dry, precise tone: intelligence briefing, not financial TV energy",
+    "- Reply with only the spoken brief",
   ].join("\n");
 
   const portfolioLines = [
@@ -110,20 +106,16 @@ export async function GET(request: Request) {
   ].join("\n");
 
   try {
-    const response = await client.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 500,
-      system: systemPrompt,
-      messages: [{ role: "user", content: userPrompt }],
+    const run = await claudeEngine.run({
+      source: "market-brief",
+      tools: [],
+      systemPrompt,
+      prompt: userPrompt,
     });
+    logRequest({ source: "dashboard", input: "market brief", route: "market-brief", result: run.ok ? "ok" : run.error ?? "failed", runId: run.runId });
+    if (!run.ok) throw new Error(run.error);
 
-    const script = response.content
-      .filter((b): b is Anthropic.TextBlock => b.type === "text")
-      .map((b) => b.text)
-      .join(" ")
-      .trim();
-
-    return Response.json({ script, research });
+    return Response.json({ script: run.text, research });
   } catch (err) {
     return Response.json({
       script: "Market brief synthesis failed. Portfolio data is available on the dashboard.",

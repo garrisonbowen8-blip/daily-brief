@@ -21,7 +21,8 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "systeminformation": "^5.31.7",
-    "three": "^0.184.0"
+    "three": "^0.184.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
