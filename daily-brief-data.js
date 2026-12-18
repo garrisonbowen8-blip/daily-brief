@@ -72,19 +72,9 @@ window.briefData = {
       "Skim final Growth Journal and grades page for anything marked missing — 20 min"
     ]
   },
-  obsidian: {
-    vaultPath: "/Users/garrisonbowen/Documents/Obsidian",
-    homeNote: "/Users/garrisonbowen/Documents/Obsidian/Home.md",
-    inboxCount: 7,
-    recentNotes: [
-      { name: "UGBA C12 & C196C", path: "/Users/garrisonbowen/Documents/Obsidian/Academics/Fall 2026/UGBA C12 & C196C.md" },
-      { name: "UGBA 191P-1", path: "/Users/garrisonbowen/Documents/Obsidian/Academics/Fall 2026/UGBA 191P-1.md" },
-      { name: "UGBA 135 & MBA 209P", path: "/Users/garrisonbowen/Documents/Obsidian/Academics/Fall 2026/UGBA 135 & MBA 209P.md" }
-    ]
-  },
-  location: {
-    name: "Tiburon",
-    lat: 37.8735,
-    lng: -122.4569
+  "location": {
+    "name": "Tiburon",
+    "lat": 37.8735,
+    "lng": -122.4569
   }
 };
